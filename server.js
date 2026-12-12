@@ -1,4 +1,4 @@
-
+const cors = require("cors");
 const express = require("express");
 const dotenv = require("dotenv");
 
@@ -11,6 +11,7 @@ dotenv.config();
 
 // Create Express application
 const app = express();
+app.use(cors());
 
 // Middleware to read JSON
 app.use(express.json());
