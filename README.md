@@ -1,4 +1,4 @@
-# TaskFlow – Full-Stack Task Management System
+# TaskFlow – Task Management System
 
 A full-stack Task Management System developed using **Node.js, Express.js, MongoDB, Mongoose, HTML, CSS, and JavaScript**.
 
