@@ -1,19 +1,24 @@
-const cors = require("cors");
+
 const express = require("express");
 const dotenv = require("dotenv");
+const cors = require("cors");
+const swaggerUi = require("swagger-ui-express");
 
 const connectDB = require("./config/db");
 const taskRoutes = require("./routes/taskRoutes");
+const swaggerSpec = require("./config/swagger");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 // Load environment variables
 dotenv.config();
 
-// Create Express application
+// Initialize Express application
 const app = express();
+
+// Enable CORS
 app.use(cors());
 
-// Middleware to read JSON
+// Parse incoming JSON requests
 app.use(express.json());
 
 // Home route
@@ -24,7 +29,14 @@ app.get("/", (req, res) => {
   });
 });
 
-// Task routes
+// Swagger API documentation
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec)
+);
+
+// Task management routes
 app.use("/api/tasks", taskRoutes);
 
 // Error handling middleware
@@ -39,6 +51,7 @@ const startServer = async () => {
 
     app.listen(PORT, () => {
       console.log(`TaskFlow server running on port ${PORT}`);
+      console.log(`API Documentation: http://localhost:${PORT}/api-docs`);
     });
   } catch (error) {
     console.error("Server startup failed:", error.message);
@@ -46,4 +59,5 @@ const startServer = async () => {
   }
 };
 
+// Start application
 startServer();
