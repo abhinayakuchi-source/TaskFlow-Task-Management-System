@@ -20,40 +20,187 @@ const {
 
 /**
  * @swagger
+ * components:
+ *   schemas:
+ *
+ *     Task:
+ *       type: object
+ *       properties:
+ *         _id:
+ *           type: string
+ *           example: "6b1f905c285d86cf940fc96f"
+ *         title:
+ *           type: string
+ *           example: "Complete AI Assignment"
+ *         description:
+ *           type: string
+ *           example: "Finish the machine learning assignment"
+ *         status:
+ *           type: string
+ *           enum: [Pending, In Progress, Completed]
+ *           example: Pending
+ *         priority:
+ *           type: string
+ *           enum: [Low, Medium, High]
+ *           example: High
+ *         dueDate:
+ *           type: string
+ *           format: date-time
+ *           example: "2026-12-20T00:00:00.000Z"
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *
+ *     TaskInput:
+ *       type: object
+ *       required:
+ *         - title
+ *       properties:
+ *         title:
+ *           type: string
+ *           example: "Complete AI Assignment"
+ *         description:
+ *           type: string
+ *           example: "Finish the machine learning assignment"
+ *         status:
+ *           type: string
+ *           enum: [Pending, In Progress, Completed]
+ *           default: Pending
+ *         priority:
+ *           type: string
+ *           enum: [Low, Medium, High]
+ *           default: Medium
+ *         dueDate:
+ *           type: string
+ *           format: date-time
+ *           example: "2026-12-20T00:00:00.000Z"
+ *
+ *     TaskUpdateInput:
+ *       type: object
+ *       properties:
+ *         title:
+ *           type: string
+ *           example: "Complete Python Assignment"
+ *         description:
+ *           type: string
+ *           example: "Finish the Python programming assignment"
+ *         status:
+ *           type: string
+ *           enum: [Pending, In Progress, Completed]
+ *           example: Completed
+ *         priority:
+ *           type: string
+ *           enum: [Low, Medium, High]
+ *           example: High
+ *         dueDate:
+ *           type: string
+ *           format: date-time
+ *           example: "2026-12-22T00:00:00.000Z"
+ *
+ *     TaskResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         message:
+ *           type: string
+ *           example: "Task created successfully"
+ *         data:
+ *           $ref: '#/components/schemas/Task'
+ *
+ *     TaskListResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         count:
+ *           type: integer
+ *           example: 2
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/Task'
+ *
+ *     TaskStatsResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         message:
+ *           type: string
+ *           example: "Task summary fetched successfully"
+ *         data:
+ *           type: object
+ *           properties:
+ *             total:
+ *               type: integer
+ *               example: 7
+ *             pending:
+ *               type: integer
+ *               example: 4
+ *             inProgress:
+ *               type: integer
+ *               example: 2
+ *             completed:
+ *               type: integer
+ *               example: 1
+ *             highPriority:
+ *               type: integer
+ *               example: 5
+ *
+ *     MessageResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         message:
+ *           type: string
+ *           example: "Task deleted successfully"
+ *
+ *     ErrorResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: false
+ *         message:
+ *           type: string
+ *           example: "Task not found"
+ */
+
+/**
+ * @swagger
  * /api/tasks:
  *   post:
  *     summary: Create a new task
+ *     description: Create a task using the provided task details.
  *     tags: [Tasks]
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             properties:
- *               title:
- *                 type: string
- *                 example: Complete AI Assignment
- *               description:
- *                 type: string
- *                 example: Finish the machine learning assignment
- *               status:
- *                 type: string
- *                 enum: [Pending, In Progress, Completed]
- *                 example: Pending
- *               priority:
- *                 type: string
- *                 enum: [Low, Medium, High]
- *                 example: High
- *               dueDate:
- *                 type: string
- *                 format: date
- *                 example: "2026-12-20"
+ *             $ref: '#/components/schemas/TaskInput'
  *     responses:
  *       201:
  *         description: Task created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskResponse'
  *       400:
  *         description: Invalid task data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.post("/", createTask);
 
@@ -91,10 +238,22 @@ router.post("/", createTask);
  *     responses:
  *       200:
  *         description: Tasks retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskListResponse'
  *       400:
  *         description: Invalid filter value
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       500:
  *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get("/", getAllTasks);
 
@@ -108,8 +267,16 @@ router.get("/", getAllTasks);
  *     responses:
  *       200:
  *         description: Task summary fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskStatsResponse'
  *       500:
  *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get("/stats", getTaskStats);
 
@@ -129,10 +296,22 @@ router.get("/stats", getTaskStats);
  *     responses:
  *       200:
  *         description: Task retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskResponse'
  *       400:
  *         description: Invalid task ID
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: Task not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get("/:id", getTaskById);
 
@@ -141,6 +320,7 @@ router.get("/:id", getTaskById);
  * /api/tasks/{id}:
  *   patch:
  *     summary: Update a task
+ *     description: Update one or more fields of an existing task.
  *     tags: [Tasks]
  *     parameters:
  *       - in: path
@@ -154,18 +334,26 @@ router.get("/:id", getTaskById);
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             additionalProperties: true
- *             example:
- *               status: Completed
- *               priority: High
+ *             $ref: '#/components/schemas/TaskUpdateInput'
  *     responses:
  *       200:
  *         description: Task updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskResponse'
  *       400:
  *         description: Invalid task data or ID
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: Task not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.patch("/:id", updateTask);
 
@@ -185,10 +373,22 @@ router.patch("/:id", updateTask);
  *     responses:
  *       200:
  *         description: Task deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
  *       400:
  *         description: Invalid task ID
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: Task not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.delete("/:id", deleteTask);
 
